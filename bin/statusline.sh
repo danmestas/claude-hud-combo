@@ -26,4 +26,12 @@ if [[ -z "${DENO:-}" ]]; then
   exit 0
 fi
 
-exec "$DENO" run --quiet --allow-read --allow-env --allow-run=sh,git "$STATUSLINE_TS"
+input=$(cat)
+CTX_BIN=$(command -v ctx 2>/dev/null || true)
+if [[ -z "$CTX_BIN" && -x "$HOME/.local/bin/ctx" ]]; then
+  CTX_BIN="$HOME/.local/bin/ctx"
+fi
+if [[ -n "$CTX_BIN" ]]; then
+  printf '%s' "$input" | "$CTX_BIN" usage limits-in 2>/dev/null || true
+fi
+printf '%s' "$input" | exec "$DENO" run --quiet --allow-read --allow-env --allow-run=sh,git "$STATUSLINE_TS"
